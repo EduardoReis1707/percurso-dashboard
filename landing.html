@@ -118,7 +118,7 @@
   .hero .shapes svg:nth-child(3){animation-duration:10s;}
   .hero-inner{
     position:relative; z-index:2;
-    display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center;
+    display:grid; grid-template-columns:1fr 1.05fr; gap:40px; align-items:center;
     padding:76px 0 92px;
   }
   @media (max-width:880px){ .hero-inner{grid-template-columns:1fr; padding:52px 0 64px;} }
@@ -129,33 +129,31 @@
   .hero .eyebrow{color:rgba(255,255,255,.85);}
   .hero .eyebrow::before{background:var(--gold);}
 
+  .hero-right{display:flex; flex-direction:column; align-items:center;}
   .hero-aprovados{
-    position:absolute; top:0; right:0; z-index:3;
-    display:flex; flex-direction:column; align-items:flex-start; gap:10px;
-    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.24);
-    padding:14px 16px; border-radius:18px; text-decoration:none;
-    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-    transition:background-color .18s var(--ease), transform .18s var(--ease);
+    display:flex; flex-direction:column; align-items:center; gap:18px;
+    text-decoration:none;
   }
-  .hero-aprovados:hover{background:rgba(255,255,255,.17); transform:translateY(-1px);}
-  .hero-aprovados .ha-title{font-family:var(--font-display); font-size:13.5px; font-weight:700; color:#fff; line-height:1.25;}
-  .hero-aprovados .ha-title b{color:var(--gold);}
-  .hero-aprovados .ha-row{display:flex; gap:10px;}
-  .hero-aprovados .ha-person{display:flex; flex-direction:column; align-items:center; gap:5px; width:62px;}
-  .hero-aprovados .ha-person img{width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.55); background:var(--accent-deep);}
-  .hero-aprovados .ha-person span{font-size:8.8px; font-weight:700; text-align:center; color:rgba(255,255,255,.85); line-height:1.2; text-transform:uppercase; letter-spacing:.02em;}
-  @media (max-width:880px){ .hero-aprovados{display:none;} }
-
-  .hero-panel{
-    position:relative; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22);
-    border-radius:20px; padding:26px; backdrop-filter:blur(6px);
-    display:flex; flex-direction:column; gap:14px;
+  .hero-aprovados .ha-title{font-family:var(--font-display); font-size:15px; font-weight:700; color:#fff; line-height:1.25; text-align:center; text-shadow:0 2px 10px rgba(0,0,0,.35);}
+  .hero-aprovados .ha-title b{color:var(--gold); font-size:18px;}
+  .hero-aprovados .ha-row{display:flex; gap:14px;}
+  .hero-aprovados .ha-card{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:8px;
+    width:158px; flex-shrink:0;
+    transition:transform .18s var(--ease);
   }
-  .hero-panel .hp-row{display:flex; align-items:center; gap:12px; padding:12px 14px; background:rgba(255,255,255,.08); border-radius:12px; border:1px solid rgba(255,255,255,.14);}
-  .hero-panel .hp-icon{width:36px; height:36px; border-radius:9px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
-  .hero-panel .hp-icon svg{width:18px; height:18px; color:var(--gold);}
-  .hero-panel .hp-text b{display:block; font-family:var(--font-display); font-size:14px; font-weight:700;}
-  .hero-panel .hp-text span{font-size:12px; color:rgba(255,255,255,.75);}
+  .hero-aprovados:hover .ha-card{transform:translateY(-4px);}
+  .ha-seal{
+    position:absolute; top:10px; left:10px; width:26px; height:26px; border-radius:50%;
+    background:radial-gradient(circle at 32% 26%, #a4f5c0, #1fae55 72%);
+    border:2px solid #fff; color:#fff; z-index:1;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px -2px rgba(0,0,0,.5);
+  }
+  .ha-seal svg{width:14px; height:14px;}
+  .ha-card img{width:158px; height:224px; object-fit:cover;}
+  .ha-card .ha-name{font-size:15px; font-weight:800; color:#fff; line-height:1.2; text-align:center;}
+  .ha-card .ha-inst{font-size:11.5px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:.03em;}
+  @media (max-width:980px){ .hero-aprovados{display:none;} }
 
   /* ---------- sections ---------- */
   section{padding:74px 0;}
@@ -242,7 +240,6 @@
             mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
   .approv-track{display:flex; gap:22px; width:max-content; animation:approv-scroll 130s linear infinite;}
-  .approv-ticker:hover .approv-track{animation-play-state:paused;}
   @keyframes approv-scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
   .approv-card{
     position:relative; overflow:hidden; isolation:isolate;
@@ -418,14 +415,6 @@
     <svg width="90" height="90" style="top:38%; right:26%;" viewBox="0 0 90 90"><path d="M8 58 L45 12 L82 58 L45 42 Z" fill="#fff" opacity=".12"/></svg>
   </div>
   <div class="wrap hero-inner">
-    <a class="hero-aprovados" href="#aprovacoes">
-      <p class="ha-title"><b>40+</b> aprovados no CEFET e no ENEM</p>
-      <div class="ha-row">
-        <div class="ha-person"><img src="fotos-aprovacoes/icaro-crop.jpg" alt="Ícaro" loading="lazy"><span>CEFET/MG</span></div>
-        <div class="ha-person"><img src="fotos-aprovacoes/isabeli-pires-gouvea.jpg" alt="Isabeli" loading="lazy"><span>IF-Rio Pomba</span></div>
-        <div class="ha-person"><img src="fotos-aprovacoes/pedro-henrique-santos-inacio.jpg" alt="Pedro Henrique" loading="lazy"><span>IF-Cataguases</span></div>
-      </div>
-    </a>
     <div>
       <p class="eyebrow">Cursinho · Cataguases, MG</p>
       <h1>O <em>Percurso</em> certo até a sua aprovação no CEFET e no ENEM.</h1>
@@ -438,19 +427,27 @@
         <a class="btn btn-ghost-light" href="#turmas">Ver as turmas de 2026</a>
       </div>
     </div>
-    <div class="hero-panel">
-      <div class="hp-row">
-        <div class="hp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/></svg></div>
-        <div class="hp-text"><b>4 turmas ativas em 2026</b><span>Pré-CEFET 1, Pré-CEFET 2, 8º ano e Pré-ENEM</span></div>
-      </div>
-      <div class="hp-row">
-        <div class="hp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-        <div class="hp-text"><b>Simulados periódicos</b><span>Preparação no ritmo da prova real</span></div>
-      </div>
-      <div class="hp-row">
-        <div class="hp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H7l-3 3V4Z"/></svg></div>
-        <div class="hp-text"><b>Contato direto com a família</b><span>Financeiro e frequência acompanhados de perto</span></div>
-      </div>
+    <div class="hero-right">
+      <a class="hero-aprovados" href="#aprovacoes">
+        <p class="ha-title"><b>40+</b> aprovados no CEFET e no ENEM</p>
+        <div class="ha-row">
+          <div class="ha-card">
+            <span class="ha-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <img src="fotos-aprovacoes/icaro-crop.jpg" alt="Ícaro" loading="lazy">
+            <span class="ha-name">Ícaro</span><span class="ha-inst">CEFET/MG</span>
+          </div>
+          <div class="ha-card">
+            <span class="ha-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <img src="fotos-aprovacoes/isabeli-pires-gouvea.jpg" alt="Isabeli" loading="lazy">
+            <span class="ha-name">Isabeli</span><span class="ha-inst">IF-Rio Pomba</span>
+          </div>
+          <div class="ha-card">
+            <span class="ha-seal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <img src="fotos-aprovacoes/pedro-henrique-santos-inacio.jpg" alt="Pedro Henrique" loading="lazy">
+            <span class="ha-name">Pedro Henrique</span><span class="ha-inst">IF-Cataguases</span>
+          </div>
+        </div>
+      </a>
     </div>
   </div>
 </header>
