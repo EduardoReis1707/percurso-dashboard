@@ -235,11 +235,13 @@ async function executeSaveMatricula(){
     const existingFinId = editingSnapshot ? editingSnapshot.finId : null;
     const totalRaw = byId("f-fin-total").value.trim();
     const qtdRaw = byId("f-fin-parcelas").value.trim();
+    const parcelaInicio = byId("f-fin-parcela-inicio").value;
+    const parcelaFim = byId("f-fin-parcela-fim").value;
     const apostilaForma = byId("f-fin-apostila-forma").value;
     const apostilaParcelas = parseInt(byId("f-fin-apostila-parcelas").value, 10);
     const apostilaData = byId("f-fin-apostila-data").value;
     const formaMat = byId("f-fin-forma").value;
-    const temFin = valorParcelaRaw || valorMatricula || totalRaw || qtdRaw || dataPag || vencRaw;
+    const temFin = valorParcelaRaw || valorMatricula || totalRaw || qtdRaw || dataPag || vencRaw || parcelaInicio || parcelaFim;
 
     if (temFin || existingFinId) {
       const diaVenc = vencRaw ? parseInt(vencRaw.replace(/\D/g, ""), 10) : null;
@@ -256,6 +258,8 @@ async function executeSaveMatricula(){
         qtd_parcelas: qtd > 0 ? qtd : null,
         valor_parcela: valorParcelaRaw ? parseMoneyBR(valorParcelaRaw) : (editingSnapshot ? editingSnapshot.mensalidade : null),
         dia_vencimento: (diaVenc && !isNaN(diaVenc)) ? diaVenc : null,
+        parcela_mes_inicio: parcelaInicio ? parcelaInicio + "-01" : null,
+        parcela_mes_fim: parcelaFim ? parcelaFim + "-01" : null,
       };
       if (notas.length) finPayload.matricula_raw = notas.join(" / ");
 
@@ -416,6 +420,7 @@ function problemasMatricula(avisarFaltantes) {
   add("E-mail do responsável", valEmail(v("f-resp-email")));
   if (v("f-aluno-cpf") && !validarCPF(v("f-aluno-cpf"))) out.push("CPF do aluno: inválido");
   if (v("f-resp-cpf") && !validarCPF(v("f-resp-cpf"))) out.push("CPF do responsável: inválido");
+  { const pi = v("f-fin-parcela-inicio"), pf = v("f-fin-parcela-fim"); if (pi && pf && pf < pi) out.push("Parcelas de/até: o mês final é antes do mês inicial"); }
   return out;
 }
 /* true = pode seguir (sem problemas, ou a pessoa confirmou seguir assim mesmo) */

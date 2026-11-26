@@ -1466,6 +1466,8 @@ function openEditForm(id) {
   byId("f-fin-parcelas").value = s.finQtdParcelas || "";
   byId("f-fin-valor-parcela").value = moneyStr(s.mensalidade);
   byId("f-fin-vencimento").value = s.vencimento && s.vencimento !== "—" ? s.vencimento : "";
+  byId("f-fin-parcela-inicio").value = docDateToYm(s.finParcelaMesInicio);
+  byId("f-fin-parcela-fim").value = docDateToYm(s.finParcelaMesFim);
   byId("f-fin-apostila-valor").value = "";
   byId("f-fin-apostila-forma").value = "";
   byId("f-fin-apostila-parcelas").value = "";

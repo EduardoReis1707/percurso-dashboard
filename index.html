@@ -1375,8 +1375,9 @@
               <div class="form-field"><label>Valor total do curso</label><input type="text" id="f-fin-total" placeholder="R$ 0,00" inputmode="numeric"></div>
               <div class="form-field"><label>Nº de parcelas</label><input type="text" id="f-fin-parcelas" placeholder="Ex: 10"></div>
               <div class="form-field"><label>Valor da parcela</label><input type="text" id="f-fin-valor-parcela" placeholder="R$ 0,00" inputmode="numeric"></div>
-
               <div class="form-field"><label>Dia de vencimento</label><input type="text" id="f-fin-vencimento" placeholder="Ex: 10"></div>
+              <div class="form-field"><label>Parcelas de (mês)</label><input type="month" id="f-fin-parcela-inicio" title="Útil para aluno que entra no meio do ano"></div>
+              <div class="form-field"><label>Parcelas até (mês)</label><input type="month" id="f-fin-parcela-fim"></div>
               <div class="form-field span2"><label>Material didático — valor</label><input type="text" id="f-fin-apostila-valor" placeholder="R$ 0,00" inputmode="numeric"></div>
               <div class="form-field"><label>Material didático — pagamento</label>
                 <select id="f-fin-apostila-forma"><option value=""></option><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
@@ -1438,6 +1439,8 @@
               <div class="form-field"><label>Nº de parcelas</label><input type="text" id="c-parcelas" placeholder="Ex: 10"></div>
               <div class="form-field"><label>Valor da parcela</label><input type="text" id="c-parcela" placeholder="R$ 0,00" inputmode="numeric"></div>
               <div class="form-field"><label>Dia de vencimento</label><input type="text" id="c-venc" placeholder="Ex: 10"></div>
+              <div class="form-field"><label>Parcelas de (mês)</label><input type="month" id="c-parcela-inicio" title="Útil para aluno que entra no meio do ano"></div>
+              <div class="form-field"><label>Parcelas até (mês)</label><input type="month" id="c-parcela-fim"></div>
               <div class="form-field"><label>Data do contrato</label><input type="date" id="c-data"></div>
             </div>
           </div>
@@ -1519,10 +1522,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="js/pdfjs-loader.js?v=e006cdb19b"></script>
 <script src="js/bolsao.js?v=f6e00f21de"></script>
-<script src="js/core.js?v=c124e32f74"></script>
-<script src="js/render.js?v=d059cbd5fb"></script>
-<script src="js/matricula.js?v=1596701108"></script>
-<script src="js/documentos.js?v=bb8a61324c"></script>
+<script src="js/core.js?v=88d5e90079"></script>
+<script src="js/render.js?v=3e92548128"></script>
+<script src="js/matricula.js?v=f89865035a"></script>
+<script src="js/documentos.js?v=cec79ac78f"></script>
 <script src="js/financeiro.js?v=5b8da29ce9"></script>
 <script src="js/relatorios.js?v=0bf713d519"></script>
 <script src="js/fotos-import.js?v=9f2cdc8c52"></script>

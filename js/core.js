@@ -432,7 +432,7 @@ async function loadStudents() {
       foto_url, data_matricula, status, observacoes, responsavel_id,
       turma:turmas ( id, nome ),
       responsavel:responsaveis ( id, nome_completo, data_nascimento, profissao, telefone, email, rg, rg_orgao_expedidor, rg_data_expedicao, cpf ),
-      financeiro:matricula_financeiro ( id, ano_letivo, tipo, valor_matricula, forma_pagamento_matricula, data_pagamento_matricula, valor_total_curso, qtd_parcelas, valor_parcela, dia_vencimento, matricula_raw, historico_pagamentos )
+      financeiro:matricula_financeiro ( id, ano_letivo, tipo, valor_matricula, forma_pagamento_matricula, data_pagamento_matricula, valor_total_curso, qtd_parcelas, valor_parcela, dia_vencimento, parcela_mes_inicio, parcela_mes_fim, matricula_raw, historico_pagamentos )
     `)
     .order("nome_completo");
   if (error) throw error;
@@ -475,6 +475,8 @@ async function loadStudents() {
       finTotalCurso: fin ? fin.valor_total_curso : null,
       finQtdParcelas: fin ? fin.qtd_parcelas : null,
       vencimento: fin && fin.dia_vencimento ? String(fin.dia_vencimento) : "—",
+      finParcelaMesInicio: fin ? fin.parcela_mes_inicio : null,
+      finParcelaMesFim: fin ? fin.parcela_mes_fim : null,
       matriculaRaw: fin ? fin.matricula_raw : null,
       historico: fin ? fin.historico_pagamentos : null,
     };

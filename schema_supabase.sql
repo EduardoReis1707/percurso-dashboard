@@ -74,6 +74,8 @@ create table matricula_financeiro (
   qtd_parcelas int,
   valor_parcela numeric(10,2),
   dia_vencimento int,
+  parcela_mes_inicio date,                       -- 1o dia do mes da 1a parcela (aluno entrou no meio do ano)
+  parcela_mes_fim date,                          -- 1o dia do mes da ultima parcela
   created_at timestamptz default now()
 );
 

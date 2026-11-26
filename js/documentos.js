@@ -52,6 +52,22 @@ function docParcelamento(valor, parcelas) {
   return `${n}x de ${formatMoneyBR(v / n)}`;
 }
 function docData(iso) { return iso ? fmtDate(iso) : ""; }
+/* "2026-06" (de um <input type=month>) -> "Junho/2026" */
+function docDateToYm(iso) { return iso ? iso.slice(0, 7) : ""; }
+function docMesAno(ym) {
+  if (!ym) return "";
+  const meses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  const [ano, mes] = ym.split("-");
+  const i = parseInt(mes, 10) - 1;
+  return i >= 0 && i < 12 ? `${meses[i]}/${ano}` : ym;
+}
+/* nº de meses entre dois <input type=month> (1 a 1 = 1 parcela), ou null se faltar algum */
+function docMesesEntre(ymIni, ymFim) {
+  if (!ymIni || !ymFim) return null;
+  const [ai, mi] = ymIni.split("-").map(Number), [af, mf] = ymFim.split("-").map(Number);
+  const n = (af - ai) * 12 + (mf - mi) + 1;
+  return n > 0 ? n : null;
+}
 function docDataExtenso(iso) {
   const meses = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const d = iso ? new Date(iso + "T12:00:00") : new Date();
@@ -76,6 +92,7 @@ function docDadosMatricula() {
     fin: {
       taxa: docV("f-fin-valor-matricula"), dataPag: docV("f-fin-data-pagamento"), forma: docV("f-fin-forma"),
       total: docV("f-fin-total"), parcelas: docV("f-fin-parcelas"), parcela: docV("f-fin-valor-parcela"), venc: docV("f-fin-vencimento"),
+      parcelaInicio: docV("f-fin-parcela-inicio"), parcelaFim: docV("f-fin-parcela-fim"),
       apostila: docV("f-fin-apostila-valor"), apostilaForma: docV("f-fin-apostila-forma"), apostilaData: docV("f-fin-apostila-data"), apostilaParcelas: docV("f-fin-apostila-parcelas"),
     },
   };
@@ -132,6 +149,7 @@ function docRequerimentoHTML(d) {
         <div class="r"><span>Valor Total do Curso R$</span>${docU(docNum(f.total), "flex:none;width:300px")}</div>
         <div class="r"><span>Quantidade de Parcelas</span>${docU(f.parcelas)}</div>
         <div class="r"><span>Valor das Parcelas R$</span>${docU(docNum(f.parcela))}<span class="sp">Data de Vencimento:</span>${docU(venc ? "dia " + venc : "", "flex:none;width:130px")}</div>
+        <div class="r"><span>Parcelas de:</span>${docU(docMesAno(f.parcelaInicio), "flex:none;width:150px")}<span class="sp">até:</span>${docU(docMesAno(f.parcelaFim), "flex:none;width:150px")}</div>
         <div class="chip">MATERIAL DIDÁTICO:</div>
         <div class="r"><span>Valor Referente ao Material Didático:</span>${docU(docMoeda(f.apostila))}</div>
         <div class="r"><span>Forma de Pagamento do Material Didático</span>${docRadio(f.apostilaForma, ["Cartão", "Pix", "Dinheiro"])}</div>
@@ -194,6 +212,7 @@ function docContrato9AnoHTML(d) {
       <div class="cr">Nº de Parcelas${docU(f.parcelas)}</div>
       <div class="cr">Valor da Parcela: R$${docU(docNum(f.parcela))}</div>
       <div class="cr">Data de Vencimento:${docU(venc)}</div>
+      <div class="cr">Parcelas de ${docU(docMesAno(f.parcelaInicio), "flex:none;width:110px")} até ${docU(docMesAno(f.parcelaFim), "flex:none;width:110px")}</div>
     </div>
     <p>${B("Suspensão do desconto concedido:")} O desconto eventualmente concedido será automaticamente suspenso se o CONTRATANTE não efetuar o pagamento de qualquer das parcelas nas suas respectivas datas de vencimento, caso em que as parcelas serão automaticamente ajustadas ao Valor Integral, acrescido de encargos legais e contratuais.<br>
     ${B("Parágrafo segundo")} – O pagamento das parcelas deverá ser efetuado mediante a apresentação de comprovante, nas importâncias e vencimentos do plano de pagamento constante no parágrafo primeiro da cláusula terceira.<br>
@@ -270,6 +289,7 @@ function docContrato8AnoHTML(d) {
       <div class="cr">Nº de Parcelas${docU(f.parcelas)}</div>
       <div class="cr">Valor da Parcela: R$${docU(docNum(f.parcela))}</div>
       <div class="cr">Data de Vencimento:${docU(venc)}</div>
+      <div class="cr">Parcelas de ${docU(docMesAno(f.parcelaInicio), "flex:none;width:110px")} até ${docU(docMesAno(f.parcelaFim), "flex:none;width:110px")}</div>
     </div>
     <p>${B("Suspensão do desconto concedido:")} O desconto eventualmente concedido será automaticamente suspenso se o CONTRATANTE não efetuar o pagamento de qualquer das parcelas nas suas respectivas datas de vencimento, caso em que as parcelas serão automaticamente ajustadas ao Valor Integral, acrescido de encargos legais e contratuais.<br>
     ${B("Parágrafo segundo")} – O pagamento das parcelas deverá ser efetuado mediante a apresentação do comprovante, nas importâncias e vencimentos do plano de pagamento constante no parágrafo primeiro da cláusula terceira.<br>
@@ -482,7 +502,7 @@ async function gerarContratoDoFormulario() {
       serie: docSerieDaTurma(d.turma),
       aluno: { nome: d.aluno.nome, endereco: d.aluno.endereco, bairro: d.aluno.bairro, cidade: d.aluno.cidade, cep: d.aluno.cep, uf: d.aluno.uf },
       resp: { nome: r.nome, nacionalidade: r.nacionalidade, cpf: r.cpf, rg: r.rg, rgOrgao: r.rgOrgao, rgData: r.rgData, profissao: r.profissao, nasc: r.nasc },
-      fin: { total: d.fin.total, parcelas: d.fin.parcelas, parcela: d.fin.parcela, venc: d.fin.venc },
+      fin: { total: d.fin.total, parcelas: d.fin.parcelas, parcela: d.fin.parcela, venc: d.fin.venc, parcelaInicio: d.fin.parcelaInicio, parcelaFim: d.fin.parcelaFim },
     };
     abrirDocumento(docContratoHTML(c), "Contrato — " + d.aluno.nome, docNomeArquivo("Contrato", d.aluno.nome));
   } catch (err) {
@@ -498,6 +518,13 @@ byId("gen-contrato-form-btn").addEventListener("click", gerarContratoDoFormulari
   const campo = byId("f-fin-valor-parcela");
   if (!campo.value.trim() && t > 0 && n > 0) campo.value = formatMoneyBR(t / n);
 }));
+/* aluno que entra no meio do ano: escolhendo de/até qual mês vão as parcelas, sugere a
+   quantidade de parcelas sozinho (só se o campo ainda estiver vazio). */
+["f-fin-parcela-inicio", "f-fin-parcela-fim"].forEach(id => byId(id).addEventListener("change", () => {
+  const n = docMesesEntre(docV("f-fin-parcela-inicio"), docV("f-fin-parcela-fim"));
+  const campo = byId("f-fin-parcelas");
+  if (!campo.value.trim() && n) campo.value = n;
+}));
 
 /* ===================== aba Contrato ===================== */
 function cV(id) { return (byId("c-" + id) || {}).value || ""; }
@@ -506,7 +533,7 @@ function contratoPopularLista() {
   byId("c-alunos").innerHTML = students.map(s => `<option value="${esc(s.nome)}"></option>`).join("");
 }
 function contratoLimpar() {
-  ["busca", "nome", "nacionalidade", "cpf", "rg", "rg-orgao", "rg-data", "profissao", "nasc", "endereco", "cep", "bairro", "uf", "aluno-nome", "total", "parcelas", "parcela", "venc"].forEach(id => cSet(id, ""));
+  ["busca", "nome", "nacionalidade", "cpf", "rg", "rg-orgao", "rg-data", "profissao", "nasc", "endereco", "cep", "bairro", "uf", "aluno-nome", "total", "parcelas", "parcela", "venc", "parcela-inicio", "parcela-fim"].forEach(id => cSet(id, ""));
   cSet("cidade", "Cataguases"); cSet("data", new Date().toISOString().slice(0, 10)); cSet("serie", "9");
   byId("c-cpf-hint").textContent = ""; byId("c-cpf").classList.remove("cpf-valid", "cpf-invalid");
 }
@@ -515,6 +542,7 @@ function contratoPreencher(x) {
   cSet("profissao", x.profissao); cSet("nasc", x.nasc); cSet("endereco", x.endereco); cSet("cep", x.cep); cSet("bairro", x.bairro);
   cSet("cidade", x.cidade || "Cataguases"); cSet("uf", x.uf); cSet("aluno-nome", x.alunoNome); cSet("serie", x.serie || "9");
   cSet("total", formatMoneyBR(x.total)); cSet("parcelas", x.parcelas || ""); cSet("parcela", formatMoneyBR(x.parcela)); cSet("venc", x.venc);
+  cSet("parcela-inicio", x.parcelaInicio || ""); cSet("parcela-fim", x.parcelaFim || "");
   byId("c-cpf").dispatchEvent(new Event("input"));
 }
 function contratoCarregarAluno() {
@@ -529,6 +557,7 @@ function contratoCarregarAluno() {
     rgData: temResp ? s.respRgData : s.rgData, profissao: temResp ? s.profissaoResp : "", nasc: temResp ? s.respNascimento : s.nascimento,
     nacionalidade: "", endereco: end, cep: s.cep || "", bairro: s.bairro, cidade: s.cidade, uf: s.uf || "",
     alunoNome: s.nome, total: s.finTotalCurso, parcelas: s.finQtdParcelas, parcela: s.mensalidade, venc: s.vencimento && s.vencimento !== "—" ? s.vencimento : "",
+    parcelaInicio: docDateToYm(s.finParcelaMesInicio), parcelaFim: docDateToYm(s.finParcelaMesFim),
     serie: docSerieDaTurma(turma),
   });
 }
@@ -540,6 +569,7 @@ function contratoDoRequerimento() {
     nome: r.nome, nacionalidade: r.nacionalidade, cpf: r.cpf, rg: r.rg, rgOrgao: r.rgOrgao, rgData: r.rgData, profissao: r.profissao, nasc: r.nasc,
     endereco: d.aluno.endereco, cep: d.aluno.cep, bairro: d.aluno.bairro, cidade: d.aluno.cidade, uf: d.aluno.uf, alunoNome: d.aluno.nome,
     total: parseMoneyBR(d.fin.total), parcelas: d.fin.parcelas, parcela: parseMoneyBR(d.fin.parcela), venc: d.fin.venc,
+    parcelaInicio: d.fin.parcelaInicio, parcelaFim: d.fin.parcelaFim,
     serie: docSerieDaTurma(d.turma),
   });
 }
@@ -558,6 +588,7 @@ function problemasContrato() {
   const parcelas = cV("parcelas").trim();
   if (parcelas && !(parseInt(parcelas, 10) > 0)) out.push("Nº de parcelas: número inválido");
   if (!dataValida(cV("data"))) out.push("Data do contrato: inválida");
+  { const pi = cV("parcela-inicio"), pf = cV("parcela-fim"); if (pi && pf && pf < pi) out.push("Parcelas de/até: o mês final é antes do mês inicial"); }
   return out;
 }
 async function gerarContrato() {
@@ -569,7 +600,7 @@ async function gerarContrato() {
       ano: selectedAnoLetivo, turma: null, dataMat: cV("data"), serie: cV("serie") || "9",
       aluno: { nome: cV("aluno-nome"), endereco: cV("endereco"), bairro: cV("bairro"), cidade: cV("cidade"), cep: cV("cep"), uf: cV("uf").toUpperCase() },
       resp: { nome: cV("nome"), nacionalidade: cV("nacionalidade"), cpf: cV("cpf"), rg: cV("rg"), rgOrgao: cV("rg-orgao"), rgData: cV("rg-data"), profissao: cV("profissao"), nasc: cV("nasc") },
-      fin: { total: cV("total"), parcelas: cV("parcelas"), parcela: cV("parcela"), venc: cV("venc") },
+      fin: { total: cV("total"), parcelas: cV("parcelas"), parcela: cV("parcela"), venc: cV("venc"), parcelaInicio: cV("parcela-inicio"), parcelaFim: cV("parcela-fim") },
     };
     abrirDocumento(docContratoHTML(d), "Contrato — " + d.aluno.nome, docNomeArquivo("Contrato", d.aluno.nome));
   } catch (err) {
@@ -587,6 +618,10 @@ byId("c-uf").addEventListener("input", e => { e.target.value = e.target.value.re
 ["c-total", "c-parcelas"].forEach(id => byId(id).addEventListener("blur", () => {
   const t = parseMoneyBR(cV("total")), n = parseInt(cV("parcelas"), 10);
   if (!cV("parcela").trim() && t > 0 && n > 0) cSet("parcela", formatMoneyBR(t / n));
+}));
+["c-parcela-inicio", "c-parcela-fim"].forEach(id => byId(id).addEventListener("change", () => {
+  const n = docMesesEntre(cV("parcela-inicio"), cV("parcela-fim"));
+  if (!cV("parcelas").trim() && n) cSet("parcelas", n);
 }));
 byId("c-carregar-btn").addEventListener("click", contratoCarregarAluno);
 byId("c-busca").addEventListener("change", () => { if (students.some(x => normName(x.nome) === normName(cV("busca")))) contratoCarregarAluno(); });
