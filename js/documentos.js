@@ -7,16 +7,16 @@
 const DOC_MATRICULA_CFG = {
   empresa: "PERCURSO E PERSISTIR CONCURSOS Ltda.",
   cnpj: "30.026.277/0001-54",
-  enderecoEmpresa: "Rua Tenente Fortunato, 200 – Sala 101/ Centro Cataguases MG",
+  enderecoEmpresa: "Praça Governador Valadares, nº 65/ Pavmto 3 Centro - Cataguases/MG CEP: 36.770-071",
   cidade: "Cataguases",
   inicioCurso: "15/02/2027",
-  terminoCurso: "25/11/2027",
+  terminoCurso: "19/11/2027",
   aulasSemana: "16 (DEZESSEIS)",
   aulasAno: "450 (QUATROCENTOS E CINQUENTA)",
   horarioAulas: "de segunda a quinta-feira das 14h às 17h30min",
   taxaMatricula: "R$ 80,00 (Oitenta reais)",
   materialTotal: "R$ 480,00 (Quatrocentos e oitenta reais)",
-  materialParcelas: "4(quatro) parcelas de R$ 120,00",
+  materialParcelas: "4 (quatro) parcelas de R$ 120,00",
   materialAVista: "R$ 440,00 (Quatrocentos e quarenta reais)",
   alunosMinimos: "20 alunos",
 };
@@ -31,11 +31,31 @@ const DOC_MATRICULA_CFG_8ANO = {
   taxaMatricula: "R$ 80,00 (Oitenta reais)",
   alunosMinimos: "10 alunos",
 };
+/* Turma do Pré-ENEM (noturno): material didático Bernoulli (coleção 2V), taxa de matrícula
+   própria e rescisão por inadimplência após 60 dias. */
+const DOC_MATRICULA_CFG_ENEM = {
+  inicioCurso: "15/02/2027",
+  terminoCurso: "10/11/2027",
+  aulasSemana: "16 (dezesseis)",
+  aulasAno: "500 (quinhentas)",
+  horarioAulas: "de segunda a quinta-feira das 18h às 21h40min",
+  taxaMatricula: "R$ 100,00 (Cem reais)",
+  materialColecao: "coleção denominada 2V",
+  materialTotal: "R$ 1.200,00 (Um Mil e Duzentos Reais)",
+  materialParcelas: "10 (dez) parcelas",
+  materialDescontoAVista: "5%",
+  alunosMinimos: "50 alunos",
+  diasInadimplencia: "60",
+};
 
-/* "8" para turma do 8º ano, "9" para as demais (CEFET/ENEM) — decide qual template de
-   contrato usar. Compara por normName (sem acento/maiúscula) pra não depender de "º" exato. */
+/* "8" para turma do 8º ano, "enem" para o Pré-ENEM e "9" para as demais (Pré-CEFET) — decide
+   qual template de contrato usar. Compara por normName (sem acento/maiúscula) pra não depender de "º" exato. */
 function docSerieDaTurma(turma) {
-  return turma && normName(turma.tipo || turma.nome || "").startsWith("8") ? "8" : "9";
+  if (!turma) return "9";
+  const n = normName(turma.tipo || turma.nome || "");
+  if (n.startsWith("8")) return "8";
+  if (n.includes("enem") || normName(turma.nome || "").includes("enem")) return "enem";
+  return "9";
 }
 
 function docV(id) { const el = byId(id); return el ? el.value.trim() : ""; }
@@ -165,7 +185,9 @@ function docRequerimentoHTML(d) {
 /* Contrato do(a) aluno(a): dispatcher entre o template do 9º ano (Pré-CEFET, com a cláusula
    de material didático) e o do 8º ano (sem material didático, cláusulas renumeradas). */
 function docContratoHTML(d) {
-  return d.serie === "8" ? docContrato8AnoHTML(d) : docContrato9AnoHTML(d);
+  if (d.serie === "8") return docContrato8AnoHTML(d);
+  if (d.serie === "enem") return docContratoEnemHTML(d);
+  return docContrato9AnoHTML(d);
 }
 
 function docContrato9AnoHTML(d) {
@@ -184,7 +206,7 @@ function docContrato9AnoHTML(d) {
     <div class="ctr-box">
       <div class="ctr-partes">
         <p>Pelo presente instrumento particular de Contrato de Prestação de Serviços de Preparação para o CEFET/MG, as Partes devidamente identificadas também na Ficha de Matrícula, da qual o presente Contrato é parte integrante na forma de Anexo I, resolvem celebrar o presente Contrato, conforme cláusulas e condições a seguir expostas.</p>
-        <p><b>CONTRATADO: ${docEsc(C.empresa)}</b>, inscrito no C.N.P.J sob o número <b>${docEsc(C.cnpj)}, estabelecido na ${docEsc(C.enderecoEmpresa)}, por seu representante legal;</b></p>
+        <p><b>CONTRATADO: ${docEsc(C.empresa)}</b>, inscrito no CNPJ sob o número <b>${docEsc(C.cnpj)}, estabelecido na ${docEsc(C.enderecoEmpresa)}, por seu representante legal;</b></p>
       </div>
       <div class="ctr-contratante">
         <div class="cr"><b>CONTRATANTE:</b>${docU(c.nome)}</div>
@@ -198,10 +220,10 @@ function docContrato9AnoHTML(d) {
         <div class="cr"><b>Cidade:</b>${docU(a.cidade)}<b>Estado:</b>${docU(a.uf)}</div>
       </div>
     </div>
-    <p>${B("CLÁUSULA PRIMEIRA – Do Objeto:")}<br>Constitui objeto do presente Contrato a Prestação de Serviços de ${B("CURSO PREPATATÓRIO PARA O CEFET")}, pela ${CD}, com aulas ministradas de forma presencial.<br>
-    ${B("Parágrafo primeiro –")} A prestação desses serviços terá início em ${B(docEsc(C.inicioCurso) + " e")} previsão de término em ${B(docEsc(C.terminoCurso) + ".")} ${B("(Podendo haver modificação devido as datas das provas de acordo com seus editais em " + ano + ").")}<br>
-    ${B("Parágrafo segundo")} - Está obrigada a ${CD} em fornecer aulas de Matemática, Língua Portuguesa, História, Geografia, Física, Química e Biologia no período mencionado no parágrafo primeiro.<br>
-    ${B("Parágrafo terceiro")} - Está obrigada a ${CD} a prestar o serviço com uma carga horária mínima semanal de ${docEsc(C.aulasSemana)} aulas com duração de 45 minutos e no mínimo em período anual de ${docEsc(C.aulasAno)} aulas em ${ano}. O horário das aulas serão ${docEsc(C.horarioAulas)}.</p>
+    <p>${B("CLÁUSULA PRIMEIRA – Do Objeto:")}<br>Constitui objeto do presente Contrato a Prestação de Serviços de ${B("CURSO PREPARATÓRIO PARA O CEFET")}, pela ${CD}, com aulas ministradas de forma presencial.<br>
+    ${B("Parágrafo primeiro –")} A prestação desses serviços terá início em ${B(docEsc(C.inicioCurso) + " e")} previsão de término em ${B(docEsc(C.terminoCurso) + ".")} ${B("(Podendo haver modificação devido às datas das provas de acordo com seus editais em " + ano + ").")}<br>
+    ${B("Parágrafo segundo")} - Está obrigada a ${CD} a fornecer aulas de Matemática, Língua Portuguesa, História, Geografia, Física, Química e Biologia no período mencionado no parágrafo primeiro.<br>
+    ${B("Parágrafo terceiro")} - Está obrigada a ${CD} a prestar o serviço com uma carga horária mínima semanal de ${docEsc(C.aulasSemana)} aulas com duração de 45 minutos e no mínimo em período anual de ${docEsc(C.aulasAno)} aulas em ${ano}. O horário das aulas será ${docEsc(C.horarioAulas)}.</p>
     <p>${B("CLÁUSULA SEGUNDA – Da Matrícula")}:<br>
     ${B("Parágrafo primeiro")} - A efetivação da matrícula se dará mediante a assinatura, pelo ${CT}, da ${B("Ficha de Matrícula")}, da adesão ao Contrato de Prestação de Serviço e do pagamento da matrícula.<br>
     ${B("Parágrafo segundo -")} Será cobrado do ${CT}, a título de matrícula, o valor equivalente a ${docEsc(C.taxaMatricula)}. Em caso de desistência, em hipótese alguma será devolvida a taxa de matrícula ao ${CT} por conta das despesas administrativas.</p>
@@ -215,19 +237,19 @@ function docContrato9AnoHTML(d) {
       <div class="cr">Parcelas de ${docU(docMesAno(f.parcelaInicio), "flex:none;width:110px")} até ${docU(docMesAno(f.parcelaFim), "flex:none;width:110px")}</div>
     </div>
     <p>${B("Suspensão do desconto concedido:")} O desconto eventualmente concedido será automaticamente suspenso se o CONTRATANTE não efetuar o pagamento de qualquer das parcelas nas suas respectivas datas de vencimento, caso em que as parcelas serão automaticamente ajustadas ao Valor Integral, acrescido de encargos legais e contratuais.<br>
-    ${B("Parágrafo segundo")} – O pagamento das parcelas deverá ser efetuado mediante a apresentação de comprovante, nas importâncias e vencimentos do plano de pagamento constante no parágrafo primeiro da cláusula terceira.<br>
+    ${B("Parágrafo segundo")} – O pagamento das parcelas deverá ser efetuado mediante a apresentação do Comprovante de pagamento, nas importâncias e vencimentos do plano de pagamento constante no parágrafo primeiro da cláusula terceira.<br>
     ${B("Parágrafo terceiro -")} O ${CT} e seu responsável legal/financeiro assumem, solidariamente, a responsabilidade pelo pagamento de todo o valor da obrigação, fracionada de acordo com os meses do período letivo. As únicas hipóteses em que o ${CT} estará dispensado de realizar o pagamento do valor total do contrato, são o trancamento/cancelamento de matrícula tempestivamente solicitados pelo ${CT} à ${CD}.<br>
     ${B("Parágrafo quarto")} - O não comparecimento do ${CT} aos atos acadêmicos contratados, bem como o não acesso aos conteúdos disponibilizados pela ${CD} ao ${CT}, não o eximirão do pagamento das parcelas, tendo em vista a disponibilidade do serviço colocado à disposição pela ${CD}.</p>
     <p>${B("CLÁUSULA QUARTA – Do Valor e Forma de Pagamento do material didático:")}<br>
-    ${B("Parágrafo primeiro")} - O aluno regularmente matriculado no curso objeto deste Contrato, bem como seu responsável legal/financeiro, assumem solidariamente o compromisso da compra do material didático fornecido pela ${CD} utilizado no ano letivo em vigor, em razão da ${B("CONTRATADA,")} possuir um planejamento pedagógico voltado para este material didático.<br>
-    ${B("Parágrafo segundo")} - Tem a totalização do valor desse material didático de ${B(docEsc(C.materialTotal))}. Sobre as formas de pagamento, o valor deverá ser pago de forma integral e poderá ser dividido no cartão de crédito em até ${docEsc(C.materialParcelas)}, ou com um desconto para pagamento à vista no valor de ${B(docEsc(C.materialAVista))}.<br>
-    ${B("Parágrafo terceiro")} – o material didático será entregue ao aluno ou responsável financeiro no Início das aulas na sede do Percurso, somente se, o pagamento for totalizado e antecipado em no mínimo uma semana de antecedência ao início do curso. Para os que totalizaram o pagamento do material didático após o primeiro dia de aula, o prazo para entrega do material didático será de até 10 dias úteis após o pagamento totalizado.</p>
+    ${B("Parágrafo primeiro")} - O aluno regularmente matriculado no curso objeto deste Contrato, bem como seu responsável legal/financeiro, assumem solidariamente o compromisso da compra do material didático fornecido pela ${CD} utilizado no ano letivo em vigor, em razão de a ${CD} possuir um planejamento pedagógico voltado para este material didático.<br>
+    ${B("Parágrafo segundo")} - O valor total desse material didático é de ${B(docEsc(C.materialTotal))}. Sobre as formas de pagamento, o valor deverá ser pago de forma integral e poderá ser dividido no cartão de crédito em até ${docEsc(C.materialParcelas)}, ou com um desconto para pagamento à vista no valor de ${B(docEsc(C.materialAVista))}.<br>
+    ${B("Parágrafo terceiro")} – O material didático será entregue ao aluno ou responsável financeiro no início das aulas na sede do Percurso, somente se, o pagamento for totalizado e antecipado em no mínimo uma semana de antecedência ao início do curso. Para os que concluírem o pagamento do material didático após o primeiro dia de aula, o prazo para entrega do material didático será de até 10 dias úteis após o pagamento totalizado.</p>
     <p>${B("CLÁUSULA QUINTA – Da rescisão")}<br>
-    ${B("Parágrafo primeiro")} - O cancelamento de matrícula são os únicos atos eficazes para suspender a cobrança das parcelas escolares vincendas daquela data em diante, remanescendo a obrigação do ${CT} quanto ao pagamento das mensalidades vencidas e ainda não pagas.<br>
+    ${B("Parágrafo primeiro")} - O cancelamento de matrícula é o único ato eficaz para suspender a cobrança das parcelas escolares vincendas daquela data em diante, remanescendo a obrigação do ${CT} quanto ao pagamento das mensalidades vencidas e ainda não pagas.<br>
     ${B("Parágrafo segundo")} - Para efetivar o cancelamento de matrícula, o ${CT} deverá estar em dia com as mensalidades devidas até a data da respectiva solicitação ou, alternativamente, firmar um Instrumento de Confissão de Dívida, reconhecendo o seu débito para com a ${CD} e acordando a forma de pagamento deste débito.<br>
-    ${B("Parágrafo terceiro -")} O ${CT} que requerer o cancelamento de matrícula não terá, em nenhuma hipótese e sob nenhum fundamento, direito à devolução dos valores pagos até a data da apresentação do cancelamento, visto que tais pagamentos remuneraram a serviços já prestados e custos já incorridos pela ${B("CONTRATADA.")}<br>
-    ${B("Parágrafo quarto")} - Em caso de rescisão movida pelo ${CT} fica este sujeito à aplicação de multa rescisória acordada entre as partes correspondente ao valor de 1 (uma) parcela. sem prejuízo da parcela referente ao mês em que o pedido formal do cancelamento foi requerido.<br>
-    ${B("Parágrafo quinto")} - A ${CD} poderá rescindir o presente Contrato quando no início das aulas não houverem a quantidade mínima de alunos para custear o curso que que são de ${docEsc(C.alunosMinimos)}. Nesta hipótese, obriga-se a ${CD} a restituir à ${CT}, mediante prévio requerimento desta, a parcela possivelmente antecipada pelo ${CT}. A restituição prevista nesta cláusula se efetivará após um prazo de 5 (cinco) dias úteis após o comunicação que não haverá o curso por não atingir o número mínimo de alunos.<br>
+    ${B("Parágrafo terceiro -")} O ${CT} que requerer o cancelamento de matrícula não terá, em nenhuma hipótese e sob nenhum fundamento, direito à devolução dos valores pagos até a data da apresentação do cancelamento, visto que tais pagamentos remuneraram serviços já prestados e custos já incorridos pela ${B("CONTRATADA.")}<br>
+    ${B("Parágrafo quarto")} - Em caso de rescisão movida pelo ${CT} fica este sujeito à aplicação de multa rescisória acordada entre as partes correspondente ao valor de 1 (uma) parcela, sem prejuízo da parcela referente ao mês em que o pedido formal do cancelamento foi requerido.<br>
+    ${B("Parágrafo quinto")} - A ${CD} poderá rescindir o presente Contrato quando no início das aulas não houver a quantidade mínima de alunos para custear o curso que são de ${docEsc(C.alunosMinimos)}. Nesta hipótese, obriga-se a ${CD} a restituir ao ${CT}, mediante prévio requerimento deste, a parcela possivelmente antecipada pelo ${CT}. A restituição prevista nesta cláusula se efetivará após um prazo de 5 (cinco) dias úteis após a comunicação que não haverá o curso por não atingir o número mínimo de alunos.<br>
     ${B("Parágrafo sexto -")} Ainda, será facultado à ${CD} rescindir o presente Contrato pela prática de atos de indisciplina por parte do ${CT}, sendo devidamente quitadas as mensalidades até a data do efetivo desligamento do ${CT}, não tendo como obrigação o contratante pagar a multa de rescisão de contrato.<br>
     ${B("Parágrafo sétimo -")} Poderá a ${CD} dar por rescindido o presente Contrato na hipótese de inadimplência do ${CT} após 30 dias de inadimplência.</p>
     <p>${B("CLÁUSULA SEXTA – Das obrigações da Contratada:")}<br>São obrigações da ${CD}:<br>Atender o cronograma de atividades, transmitindo, diariamente, as aulas em local apropriado, devendo anunciar ao(a) ${CT}, com antecedência, possíveis alterações de horário, aulas complementares e/ou de reposição, que poderão ser ministradas aos sábados, domingos ou feriados.</p>
@@ -235,7 +257,7 @@ function docContrato9AnoHTML(d) {
     a) Cumprir o disposto nas cláusulas do presente Contrato, bem como na legislação em vigor;<br>
     b) Manter rigorosamente em dia o pagamento das mensalidades, sob pena de rescisão deste contrato quando vencidas e não pagas 02 (duas) parcelas, mesmo alternadas e/ou protesto do título com encaminhamento de carta negativa para registro nos órgãos ou entidades de Serviço de Proteção ao Crédito pela ${CD}.</p>
     <p>${B("CLÁUSULA OITAVA– Da divulgação da imagem do aluno:")}<br>O CONTRATADO, livre de quaisquer ônus para com o CONTRATANTE / ALUNO, poderá utilizar seu nome e sua imagem para fins exclusivos de divulgação do CONTRATADO e de suas atividades, podendo, para tanto, reproduzi-la ou divulgá-la junto à internet e quaisquer outros meios de comunicação, públicos e privados, dentro do período de 05 anos, comprometendo-se a não utilizá-la de maneira contrária à moral ou aos bons costumes.</p>
-    <p>${B("CLÁUSULA NONA – Do Foro de Eleição:")}<br>As partes elegem o Foro da cidade de Cataguases-Mg, para dirimir eventuais dúvidas e controvérsias oriundas do presente Contrato, renunciando a qualquer outro por mais privilegiado que seja. E por estarem de acordo, assinam o presente instrumento em duas vias de igual teor.</p>
+    <p>${B("CLÁUSULA NONA – Do Foro de Eleição:")}<br>As partes elegem o Foro da cidade de Cataguases-MG, para dirimir eventuais dúvidas e controvérsias oriundas do presente Contrato, renunciando a qualquer outro por mais privilegiado que seja. E por estarem de acordo, assinam o presente instrumento em duas vias de igual teor.</p>
     <p class="ctr-data">${docEsc(C.cidade)}, ${docEsc(docDataExtenso(d.dataMat))}</p>
     <div class="ctr-sign"><div class="line"></div><b>CONTRATADA</b></div>
     <div class="ctr-sign"><div class="line"></div><b>CONTRATANTE</b></div>
@@ -261,7 +283,7 @@ function docContrato8AnoHTML(d) {
     <div class="ctr-box">
       <div class="ctr-partes">
         <p>Pelo presente instrumento particular de Contrato de Prestação de Serviços de Preparação para o CEFET/MG, as Partes devidamente identificadas também na Ficha de Matrícula, da qual o presente Contrato é parte integrante na forma de Anexo I, resolvem celebrar o presente Contrato, conforme cláusulas e condições a seguir expostas.</p>
-        <p><b>CONTRATADO: ${docEsc(DOC_MATRICULA_CFG.empresa)}</b>, inscrito no C.N.P.J sob o número <b>${docEsc(DOC_MATRICULA_CFG.cnpj)}, estabelecido na ${docEsc(DOC_MATRICULA_CFG.enderecoEmpresa)}, por seu representante legal;</b></p>
+        <p><b>CONTRATADO: ${docEsc(DOC_MATRICULA_CFG.empresa)}</b>, inscrito no CNPJ sob o número <b>${docEsc(DOC_MATRICULA_CFG.cnpj)}, estabelecido na ${docEsc(DOC_MATRICULA_CFG.enderecoEmpresa)}, por seu representante legal;</b></p>
       </div>
       <div class="ctr-contratante">
         <div class="cr"><b>CONTRATANTE:</b>${docU(c.nome)}</div>
@@ -275,10 +297,10 @@ function docContrato8AnoHTML(d) {
         <div class="cr"><b>Cidade:</b>${docU(a.cidade)}<b>Estado:</b>${docU(a.uf)}</div>
       </div>
     </div>
-    <p>${B("CLÁUSULA PRIMEIRA – Do Objeto:")}<br>Constitui objeto do presente Contrato a Prestação de Serviços de ${B("CURSO PREPATATÓRIO PARA O CEFET")}, pela ${CD}, com aulas ministradas de forma presencial.<br>
-    ${B("Parágrafo primeiro –")} A prestação desses serviços terá início em ${B(docEsc(C.inicioCurso) + " e")} previsão de término em ${B(docEsc(C.terminoCurso) + ".")} (As Aulas acontecerão duas vezes na semana nas Terças e Quintas-feiras). ${B("(Podendo haver modificação devido as datas das provas de acordo com seus editais em " + ano + ").")}<br>
-    ${B("Parágrafo segundo")} - Está obrigada a ${CD} em fornecer aulas de Matemática, Língua Portuguesa, História, Geografia, Física, Química e Biologia no período mencionado no parágrafo primeiro.<br>
-    ${B("Parágrafo terceiro")} - Está obrigada a ${CD} a prestar o serviço com uma carga horária mínima semanal de ${docEsc(C.aulasSemana)} aulas com duração de 50 minutos e no mínimo em período anual de ${docEsc(C.aulasAno)} aulas em ${ano}. O horário das aulas serão ${docEsc(C.horarioAulas)}.</p>
+    <p>${B("CLÁUSULA PRIMEIRA – Do Objeto:")}<br>Constitui objeto do presente Contrato a Prestação de Serviços de ${B("CURSO PREPARATÓRIO PARA O CEFET")}, pela ${CD}, com aulas ministradas de forma presencial.<br>
+    ${B("Parágrafo primeiro –")} A prestação desses serviços terá início em ${B(docEsc(C.inicioCurso) + " e")} previsão de término em ${B(docEsc(C.terminoCurso) + ".")} (As Aulas acontecerão duas vezes na semana nas Terças e Quintas-feiras). ${B("(Podendo haver modificação devido às datas das provas de acordo com seus editais em " + ano + ").")}<br>
+    ${B("Parágrafo segundo")} - Está obrigada a ${CD} a fornecer aulas de Matemática, Língua Portuguesa, História, Geografia, Física, Química e Biologia no período mencionado no parágrafo primeiro.<br>
+    ${B("Parágrafo terceiro")} - Está obrigada a ${CD} a prestar o serviço com uma carga horária mínima semanal de ${docEsc(C.aulasSemana)} aulas com duração de 50 minutos e no mínimo em período anual de ${docEsc(C.aulasAno)} aulas em ${ano}. O horário das aulas será ${docEsc(C.horarioAulas)}.</p>
     <p>${B("CLÁUSULA SEGUNDA – Da Matrícula")}:<br>
     ${B("Parágrafo primeiro")} - A efetivação da matrícula se dará mediante a assinatura, pelo ${CT}, da ${B("Ficha de Matrícula")}, da adesão ao Contrato de Prestação de Serviço e do pagamento da matrícula.<br>
     ${B("Parágrafo segundo -")} Será cobrado do ${CT}, a título de matrícula, o valor equivalente a ${docEsc(C.taxaMatricula)}. Em caso de desistência, em hipótese alguma será devolvida a taxa de matrícula ao ${CT} por conta das despesas administrativas.</p>
@@ -296,11 +318,11 @@ function docContrato8AnoHTML(d) {
     ${B("Parágrafo terceiro -")} O ${CT} e seu responsável legal/financeiro assumem, solidariamente, a responsabilidade pelo pagamento de todo o valor da obrigação, fracionada de acordo com os meses do período letivo. As únicas hipóteses em que o ${CT} estará dispensado de realizar o pagamento do valor total do contrato, são o trancamento/cancelamento de matrícula tempestivamente solicitados pelo ${CT} à ${CD}.<br>
     ${B("Parágrafo quarto")} - O não comparecimento do ${CT} aos atos acadêmicos contratados, bem como o não acesso aos conteúdos disponibilizados pela ${CD} ao ${CT}, não o eximirão do pagamento das parcelas, tendo em vista a disponibilidade do serviço colocado à disposição pela ${CD}.</p>
     <p>${B("CLÁUSULA QUARTA – Da rescisão")}<br>
-    ${B("Parágrafo primeiro")} - O cancelamento de matrícula são os únicos atos eficazes para suspender a cobrança das parcelas vincendas daquela data em diante, remanescendo a obrigação do ${CT} quanto ao pagamento das parcelas vencidas e ainda não pagas.<br>
+    ${B("Parágrafo primeiro")} - O cancelamento de matrícula é o único ato eficaz para suspender a cobrança das parcelas vincendas daquela data em diante, remanescendo a obrigação do ${CT} quanto ao pagamento das parcelas vencidas e ainda não pagas.<br>
     ${B("Parágrafo segundo")} - Para efetivar o cancelamento de matrícula, o ${CT} deverá estar em dia com as mensalidades devidas até a data da respectiva solicitação ou, alternativamente, firmar um Instrumento de Confissão de Dívida, reconhecendo o seu débito para com a ${CD} e acordando a forma de pagamento deste débito.<br>
-    ${B("Parágrafo terceiro -")} O ${CT} que requerer o cancelamento de matrícula não terá, em nenhuma hipótese e sob nenhum fundamento, direito à devolução dos valores pagos até a data da apresentação do cancelamento, visto que tais pagamentos remuneraram a serviços já prestados e custos já incorridos pela ${B("CONTRATADA.")}<br>
-    ${B("Parágrafo quarto")} - Em caso de rescisão movida pelo ${CT} fica este sujeito à aplicação de multa rescisória acordada entre as partes correspondente ao valor de 1 (uma) parcela. sem prejuízo da parcela referente ao mês em que o pedido formal do cancelamento foi requerido.<br>
-    ${B("Parágrafo quinto")} - A ${CD} poderá rescindir o presente Contrato quando no início das aulas não houverem a quantidade mínima de alunos para custear o curso que que são de ${docEsc(C.alunosMinimos)}. Nesta hipótese, obriga-se a ${CD} a restituir à ${CT}, mediante prévio requerimento desta, a parcela possivelmente antecipada pelo ${CT}. A restituição prevista nesta cláusula se efetivará após um prazo de 5 (cinco) dias úteis após a comunicação que não haverá o curso por não atingir o número mínimo de alunos.<br>
+    ${B("Parágrafo terceiro -")} O ${CT} que requerer o cancelamento de matrícula não terá, em nenhuma hipótese e sob nenhum fundamento, direito à devolução dos valores pagos até a data da apresentação do cancelamento, visto que tais pagamentos remuneraram serviços já prestados e custos já incorridos pela ${B("CONTRATADA.")}<br>
+    ${B("Parágrafo quarto")} - Em caso de rescisão movida pelo ${CT} fica este sujeito à aplicação de multa rescisória acordada entre as partes correspondente ao valor de 1 (uma) parcela, sem prejuízo da parcela referente ao mês em que o pedido formal do cancelamento foi requerido.<br>
+    ${B("Parágrafo quinto")} - A ${CD} poderá rescindir o presente Contrato quando no início das aulas não houver a quantidade mínima de alunos para custear o curso que são de ${docEsc(C.alunosMinimos)}. Nesta hipótese, obriga-se a ${CD} a restituir ao ${CT}, mediante prévio requerimento deste, a parcela possivelmente antecipada pelo ${CT}. A restituição prevista nesta cláusula se efetivará após um prazo de 5 (cinco) dias úteis após a comunicação que não haverá o curso por não atingir o número mínimo de alunos.<br>
     ${B("Parágrafo sexto -")} Ainda, será facultado à ${CD} rescindir o presente Contrato pela prática de atos de indisciplina por parte do ${CT}, sendo devidamente quitadas as mensalidades até a data do efetivo desligamento do ${CT}, não tendo como obrigação o contratante pagar a multa de rescisão de contrato.<br>
     ${B("Parágrafo sétimo -")} Poderá a ${CD} dar por rescindido o presente Contrato na hipótese de inadimplência do ${CT} após 30 dias de inadimplência.</p>
     <p>${B("CLÁUSULA QUINTA – Das obrigações da Contratada:")}<br>São obrigações da ${CD}:<br>Atender o cronograma de atividades, transmitindo, diariamente, as aulas em local apropriado, devendo anunciar ao(a) ${CT}, com antecedência, possíveis alterações de horário, aulas complementares e/ou de reposição, que poderão ser ministradas em outros dias e outros horários.</p>
@@ -308,8 +330,84 @@ function docContrato8AnoHTML(d) {
     a) Cumprir o disposto nas cláusulas do presente Contrato, bem como na legislação em vigor;<br>
     b) Manter rigorosamente em dia o pagamento das parcelas, sob pena de rescisão deste contrato quando vencidas e não pagas 02 (duas) parcelas, mesmo alternadas e/ou protesto do título com encaminhamento de carta negativa para registro nos órgãos ou entidades de Serviço de Proteção ao Crédito pela ${CD}.</p>
     <p>${B("CLÁUSULA SÉTIMA – Da divulgação da imagem do aluno:")}<br>O CONTRATADO, livre de quaisquer ônus para com o CONTRATANTE / ALUNO, poderá utilizar seu nome e sua imagem para fins exclusivos de divulgação do CONTRATADO e de suas atividades, podendo, para tanto, reproduzi-la ou divulgá-la junto à internet e quaisquer outros meios de comunicação, públicos e privados, dentro do período de 05 anos, comprometendo-se a não utilizá-la de maneira contrária à moral ou aos bons costumes.</p>
-    <p>${B("CLÁUSULA OITAVA – Do Foro de Eleição:")}<br>As partes elegem o Foro da cidade de Cataguases-Mg, para dirimir eventuais dúvidas e controvérsias oriundas do presente Contrato, renunciando a qualquer outro por mais privilegiado que seja. E por estarem de acordo, assinam o presente instrumento em duas vias de igual teor.</p>
+    <p>${B("CLÁUSULA OITAVA – Do Foro de Eleição:")}<br>As partes elegem o Foro da cidade de Cataguases-MG, para dirimir eventuais dúvidas e controvérsias oriundas do presente Contrato, renunciando a qualquer outro por mais privilegiado que seja. E por estarem de acordo, assinam o presente instrumento em duas vias de igual teor.</p>
     <p class="ctr-data">${docEsc(DOC_MATRICULA_CFG.cidade)}, ${docEsc(docDataExtenso(d.dataMat))}</p>
+    <div class="ctr-sign"><div class="line"></div><b>CONTRATADA</b></div>
+    <div class="ctr-sign"><div class="line"></div><b>CONTRATANTE</b></div>
+    </div></div>
+  </section>`;
+}
+
+/* Contrato da turma do Pré-ENEM: mesma estrutura visual dos outros, com o material didático
+   Bernoulli (coleção 2V), aulas noturnas e os valores próprios em DOC_MATRICULA_CFG_ENEM. */
+function docContratoEnemHTML(d) {
+  const { aluno: a, resp: r, fin: f } = d, C = DOC_MATRICULA_CFG_ENEM, G = DOC_MATRICULA_CFG;
+  const ano = d.ano || (d.turma ? d.turma.ano_letivo : selectedAnoLetivo);
+  const c = r.nome ? r : { nome: a.nome, nacionalidade: "", cpf: a.cpf, rg: a.rg, rgOrgao: a.rgOrgao, rgData: a.rgData, profissao: "", nasc: a.nasc };
+  const venc = f.venc ? "dia " + f.venc.replace(/\D/g, "") + " de cada mês" : "";
+  const B = s => `<b>${s}</b>`;
+  const CT = "<b>CONTRATANTE</b>", CD = "<b>CONTRATADA</b>";
+  const dd = iso => { const p = iso ? iso.split("-") : ["", "", ""]; return `${p[2] || "____"} / ${p[1] || "____"} / ${p[0] || "_____"}`; };
+  return `<section class="ctr"><div class="ctr-view"><div class="ctr-txt">
+    <div class="ctr-logo"><img src="${docAsset("doc-contrato-logo.jpeg")}" alt=""></div>
+    <p class="ctr-title"><b>CONTRATO DE PRESTAÇÃO DE SERVIÇOS EDUCACIONAIS<br>CURSO PREPARATÓRIO PARA O ENEM - ${ano}</b></p>
+    <div class="cr"><b>ALUNO(A):</b> ${docU(a.nome)}</div>
+    <div class="ctr-box">
+      <div class="ctr-partes">
+        <p>Pelo presente instrumento particular de Contrato de Prestação de Serviços de Preparação para o ${B("ENEM " + ano + ",")} as Partes devidamente identificadas também na Ficha de Matrícula, da qual o presente Contrato é parte integrante na forma de Anexo I, resolvem celebrar o presente Contrato, conforme cláusulas e condições a seguir expostas.</p>
+        <p><b>CONTRATADO: ${docEsc(G.empresa)}</b>, inscrito no CNPJ sob o número <b>${docEsc(G.cnpj)}, estabelecido na ${docEsc(G.enderecoEmpresa)}, por seu representante legal;</b></p>
+      </div>
+      <div class="ctr-contratante">
+        <div class="cr"><b>CONTRATANTE:</b>${docU(c.nome)}</div>
+        <div class="cr"><b>Nacionalidade:</b>${docU(c.nacionalidade)}</div>
+        <div class="cr"><b>CPF.</b>${docU(c.cpf)}</div>
+        <div class="cr"><b>RG.</b>${docU(c.rg)}<b>Órgão Expedidor</b>${docU(c.rgOrgao, "flex:.7")}</div>
+        <div class="cr"><b>Data Expedição ${dd(c.rgData)} Profissão</b>${docU(c.profissao)}</div>
+        <div class="cr"><b>Data Nascimento ${dd(c.nasc)}</b></div>
+        <div class="cr"><b>Endereço Residencial:</b>${docU(a.endereco)}</div>
+        <div class="cr"><b>CEP:</b>${docU(a.cep, "flex:.8")}<b>Bairro:</b>${docU(a.bairro)}</div>
+        <div class="cr"><b>Cidade:</b>${docU(a.cidade)}<b>Estado:</b>${docU(a.uf)}</div>
+      </div>
+    </div>
+    <p>${B("CLÁUSULA PRIMEIRA – Do Objeto:")}<br>Constitui objeto do presente Contrato a Prestação de Serviços de ${B("CURSO PREPARATÓRIO PARA O ENEM")}, pela ${CD}, com aulas ministradas de forma presencial.<br>
+    ${B("Parágrafo primeiro –")} A prestação desses serviços terá início em ${B(docEsc(C.inicioCurso))} e término com previsão em ${B(docEsc(C.terminoCurso) + ", respeitando o calendário escolar do curso.")}<br>
+    ${B("Parágrafo segundo")} - Está obrigada a ${CD} a fornecer aulas de Matemática, Língua Portuguesa, Literatura, Redação, História, Geografia, Física, Química e Biologia no período mencionado no parágrafo primeiro.<br>
+    ${B("Parágrafo terceiro")} - Está obrigada a ${CD} a prestar o serviço com uma carga horária mínima semanal de ${docEsc(C.aulasSemana)} aulas com duração de 50 (cinquenta) minutos e no mínimo em período anual de ${docEsc(C.aulasAno)} aulas com duração de 50 (cinquenta) minutos cada em ${ano}. O horário das aulas será ${docEsc(C.horarioAulas)}.</p>
+    <p>${B("CLÁUSULA SEGUNDA – Da Matrícula")}:<br>
+    ${B("Parágrafo primeiro")} - A efetivação da matrícula se dará mediante a assinatura, pelo ${CT}, da ${B("Ficha de Matrícula")}, da adesão ao Contrato de Prestação de Serviço e do pagamento da matrícula.<br>
+    ${B("Parágrafo segundo -")} Será cobrado do ${CT}, a título de matrícula, o valor equivalente a ${docEsc(C.taxaMatricula)}. Em caso de desistência, em hipótese alguma será devolvida a taxa de matrícula ao ${CT} por conta das despesas administrativas.</p>
+    <p>${B("CLÁUSULA TERCEIRA – Do Valor e Forma de Pagamento da prestação de serviço:")}<br>
+    ${B("Parágrafo primeiro")} – Como contraprestação pelos serviços educacionais contratados, o CONTRATANTE deverá pagar ao CONTRATADO o valor descrito na Ficha de Matrícula, nos prazos também ali descritos.</p>
+    <div class="ctr-valores">
+      <div class="cr">Valor Total do Curso: R$${docU(docNum(f.total))}</div>
+      <div class="cr">Nº de Parcelas${docU(f.parcelas)}</div>
+      <div class="cr">Valor da Parcela: R$${docU(docNum(f.parcela))}</div>
+      <div class="cr">Data de Vencimento:${docU(venc)}</div>
+      <div class="cr">Parcelas de ${docU(docMesAno(f.parcelaInicio), "flex:none;width:110px")} até ${docU(docMesAno(f.parcelaFim), "flex:none;width:110px")}</div>
+    </div>
+    <p>${B("Suspensão do desconto concedido:")} O desconto eventualmente concedido será automaticamente suspenso se o CONTRATANTE não efetuar o pagamento de qualquer das parcelas nas suas respectivas datas de vencimento, caso em que as parcelas serão automaticamente ajustadas ao Valor Integral, acrescido de encargos legais e contratuais.<br>
+    ${B("Parágrafo segundo")} – O pagamento das parcelas deverá ser efetuado mediante a apresentação do comprovante de pagamento nas importâncias e vencimentos do plano de pagamento constante no parágrafo primeiro, cláusula terceira.<br>
+    ${B("Parágrafo terceiro -")} O ${CT} e seu responsável legal/financeiro assumem, solidariamente, a responsabilidade pelo pagamento de todo o valor da obrigação, fracionada de acordo com os meses do período letivo. As únicas hipóteses em que o ${CT} estará dispensado de realizar o pagamento do valor total do contrato, são o trancamento/cancelamento de matrícula tempestivamente solicitados pelo ${CT} à ${CD}.<br>
+    ${B("Parágrafo quarto")} - O não comparecimento do ${CT} aos atos acadêmicos contratados, bem como o não acesso aos conteúdos disponibilizados pela ${CD} ao ${CT}, não o eximirão do pagamento das parcelas, tendo em vista a disponibilidade do serviço colocado à disposição pela ${CD}.</p>
+    <p>${B("CLÁUSULA QUARTA – Do Valor e Forma de Pagamento do material didático:")}<br>
+    ${B("Parágrafo primeiro")} - O aluno regularmente matriculado no curso objeto deste Contrato, bem como seu responsável legal/financeiro, assumem solidariamente o compromisso da compra do material didático fornecido pela ${CD} utilizado no ano letivo em vigor, em razão de a ${CD} possuir um planejamento pedagógico voltado para este material didático, não podendo este ser comprado de terceiros, devido a contrato prévio entre a ${CD} e a fornecedora do material didático que é o Bernoulli Sistema de Ensino.<br>
+    ${B("Parágrafo segundo")} - O material didático utilizado é a ${B(docEsc(C.materialColecao))} (dois volumes) do sistema Bernoulli de ensino e a totalização do valor desse material didático é de ${B(docEsc(C.materialTotal))}. Sobre as formas de pagamento, o valor deverá ser pago de forma integral e poderá ser dividido no cartão de crédito em até ${docEsc(C.materialParcelas)}, ou com um desconto de ${docEsc(C.materialDescontoAVista)} à vista.<br>
+    ${B("Parágrafo terceiro")} – O material didático será entregue ao aluno ou responsável financeiro no início das aulas em dois volumes na sede do Percurso, somente se, o pagamento for totalizado e antecipado em no mínimo uma semana de antecedência ao início do curso. Para os que concluírem o pagamento do material didático após o primeiro dia de aula, o prazo para entrega do material didático será de até 15 dias úteis em dois volumes após o pagamento totalizado.</p>
+    <p>${B("CLÁUSULA QUINTA – Da rescisão")}<br>
+    ${B("Parágrafo primeiro")} - O cancelamento de matrícula é o único ato eficaz para suspender a cobrança das parcelas escolares vincendas daquela data em diante, remanescendo a obrigação do ${CT} quanto ao pagamento das mensalidades vencidas e ainda não pagas.<br>
+    ${B("Parágrafo segundo")} - Para efetivar o cancelamento de matrícula, o ${CT} deverá estar em dia com as mensalidades devidas até a data da respectiva solicitação ou, alternativamente, firmar um Instrumento de Confissão de Dívida, reconhecendo o seu débito para com a ${CD} e acordando a forma de pagamento deste débito.<br>
+    ${B("Parágrafo terceiro -")} O ${CT} que requerer o cancelamento de matrícula não terá, em nenhuma hipótese e sob nenhum fundamento, direito à devolução dos valores pagos até a data da apresentação do cancelamento, visto que tais pagamentos remuneraram serviços já prestados e custos já incorridos pela ${B("CONTRATADA.")}<br>
+    ${B("Parágrafo quarto")} - Em caso de rescisão movida pelo ${CT} fica este sujeito à aplicação de multa rescisória acordada entre as partes correspondente ao valor de 1 (uma) parcela, sem prejuízo da parcela referente ao mês em que o pedido formal do cancelamento foi requerido.<br>
+    ${B("Parágrafo quinto")} - A ${CD} poderá rescindir o presente Contrato quando no início das aulas não houver a quantidade mínima de alunos para custear o curso que são de ${docEsc(C.alunosMinimos)}. Nesta hipótese, obriga-se a ${CD} a restituir ao ${CT}, mediante prévio requerimento deste, a parcela possivelmente antecipada pelo ${CT}. A restituição prevista nesta cláusula se efetivará após um prazo de 5 (cinco) dias úteis após a comunicação que não haverá o curso por não atingir o número mínimo de alunos.<br>
+    ${B("Parágrafo sexto -")} Ainda, será facultado à ${CD} rescindir o presente Contrato pela prática de atos de indisciplina por parte do ${CT}, sendo devidamente quitadas as mensalidades até a data do efetivo desligamento do ${CT}, não tendo como obrigação o contratante pagar a multa de rescisão de contrato.<br>
+    ${B("Parágrafo sétimo -")} Poderá a ${CD} dar por rescindido o presente Contrato na hipótese de inadimplência do ${CT} após ${docEsc(C.diasInadimplencia)} dias de inadimplência.</p>
+    <p>${B("CLÁUSULA SEXTA – Das obrigações da Contratada:")}<br>São obrigações da ${CD}:<br>Atender o cronograma de atividades, transmitindo, diariamente, as aulas em local apropriado, devendo anunciar ao(a) ${CT}, com antecedência, possíveis alterações de horário, aulas complementares e/ou de reposição, que poderão ser ministradas aos sábados, domingos ou feriados.</p>
+    <p>${B("CLÁUSULA SÉTIMA – das obrigações do(a) contratante:")}<br>${B("São Obrigações do(a) CONTRATANTE:")}<br>
+    a) Cumprir o disposto nas cláusulas do presente Contrato, bem como na legislação em vigor;<br>
+    b) Manter rigorosamente em dia o pagamento das mensalidades, sob pena de rescisão deste contrato quando vencidas e não pagas 02 (duas) parcelas, mesmo alternadas e/ou protesto do título com encaminhamento de carta negativa para registro nos órgãos ou entidades de Serviço de Proteção ao Crédito pela ${CD}.</p>
+    <p>${B("CLÁUSULA OITAVA – Da divulgação da imagem do aluno:")}<br>O CONTRATADO, livre de quaisquer ônus para com o CONTRATANTE / ALUNO, poderá utilizar seu nome e sua imagem para fins exclusivos de divulgação do CONTRATADO e de suas atividades, podendo, para tanto, reproduzi-la ou divulgá-la junto à internet e quaisquer outros meios de comunicação, públicos e privados, dentro do período de 05 anos, comprometendo-se a não utilizá-la de maneira contrária à moral ou aos bons costumes.</p>
+    <p>${B("CLÁUSULA NONA – Do Foro de Eleição:")}<br>As partes elegem o Foro da cidade de Cataguases-MG, para dirimir eventuais dúvidas e controvérsias oriundas do presente Contrato, renunciando a qualquer outro por mais privilegiado que seja. E por estarem de acordo, assinam o presente instrumento em duas vias de igual teor.</p>
+    <p class="ctr-data">${docEsc(G.cidade)}, ${docEsc(docDataExtenso(d.dataMat))}</p>
     <div class="ctr-sign"><div class="line"></div><b>CONTRATADA</b></div>
     <div class="ctr-sign"><div class="line"></div><b>CONTRATANTE</b></div>
     </div></div>
